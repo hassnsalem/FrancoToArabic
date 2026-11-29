@@ -1,9 +1,11 @@
 # Changelog
 
+## [5.3.0]
+- Tries multiple free OpenRouter models in sequence
+- Automatic fallback if a model fails or returns empty response
+
 ## [5.0.0]
-- Abandoned unstable context menu approach
-- Switched to hover button on messages
-- Implemented using BDFDB processMessageButtons (same method as QuickMention)
+- Switched to stable hover button using BDFDB
 
 ## [2.0.0]
 - Added OpenRouter AI integration
