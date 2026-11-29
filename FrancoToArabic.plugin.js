@@ -2,7 +2,7 @@
  * @name FrancoToArabic
  * @author You
  * @description Franco → Arabic converter using OpenRouter AI
- * @version 5.8.0
+ * @version 5.14.0
  */
 
 module.exports = (_ => {
@@ -112,29 +112,24 @@ module.exports = (_ => {
                 const resultDiv = document.createElement("div");
                 resultDiv.className = "franco-arabic-result";
                 resultDiv.style.cssText = `
-                    margin: 6px 0 4px 0;
-                    padding: 10px 14px;
-                    background: var(--background-secondary);
-                    border-radius: 8px;
-                    border-left: 4px solid #5865F2;
-                    direction: rtl;
-                    font-size: 15.5px;
-                    color: #dcddde !important;
-                    line-height: 1.5;
-                    clear: both;
+                    margin: 8px 0 4px 0 !important;
+                    padding: 10px 14px !important;
+                    background: var(--background-secondary) !important;
+                    border-radius: 8px !important;
+                    border-left: 4px solid #5865F2 !important;
+                    direction: rtl !important;
+                    font-size: 15.5px !important;
+                    color: var(--normal-text, #dcddde) !important;
+                    line-height: 1.5 !important;
+                    clear: both !important;
+                    display: block !important;
+                    width: fit-content !important;
+                    max-width: 100% !important;
                 `;
-                resultDiv.innerHTML = `<span style="color:#5865F2;font-size:12px;">جاري التحويل...</span>`;
+                resultDiv.innerHTML = `<span style="color:#5865F2;font-size:12px;">جاري التحويل بالذكاء الاصطناعي...</span>`;
 
                 if (messageEl) {
-                    let insertAfter = messageEl.querySelector('[class*="messageContent"], [class*="markup"], [class*="content"]');
-                    if (!insertAfter) {
-                        insertAfter = messageEl.querySelector('[class*="message"] [class*="content"]');
-                    }
-                    if (insertAfter) {
-                        insertAfter.parentNode.insertBefore(resultDiv, insertAfter.nextSibling);
-                    } else {
-                        messageEl.appendChild(resultDiv);
-                    }
+                    messageEl.appendChild(resultDiv);
                 }
 
                 try {
@@ -143,11 +138,11 @@ module.exports = (_ => {
                     resultDiv.innerHTML = `
                         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
                             <span style="color:#5865F2;font-size:12px;font-weight:600;">
-                                عربي ← <span style="color:#b9bbbe;font-weight:400;">(${model})</span>
+                                عربي ← <span style="color:var(--muted-text, #b9bbbe);font-weight:400;">(${model})</span>
                             </span>
                             <button class="copy-btn" style="background:none;border:none;color:#5865F2;cursor:pointer;font-size:12px;">نسخ</button>
                         </div>
-                        <div style="white-space:pre-wrap; color: #dcddde !important;">${arabic}</div>
+                        <div style="white-space:pre-wrap; color: var(--normal-text, #dcddde) !important;">${arabic}</div>
                     `;
 
                     resultDiv.querySelector(".copy-btn").onclick = () => {
@@ -160,10 +155,10 @@ module.exports = (_ => {
 
                     resultDiv.innerHTML = `
                         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-                            <span style="color:#faa61a;font-size:12px;font-weight:600;">قواعد (كل النماذج فشلت) ←</span>
+                            <span style="color:#faa61a;font-size:12px;font-weight:600;">قواعد (AI فشل) ←</span>
                             <button class="copy-btn" style="background:none;border:none;color:#5865F2;cursor:pointer;font-size:12px;">نسخ</button>
                         </div>
-                        <div style="white-space:pre-wrap; color: #dcddde !important; margin-bottom: 8px;">${fallback}</div>
+                        <div style="white-space:pre-wrap; color: var(--normal-text, #dcddde) !important; margin-bottom: 8px;">${fallback}</div>
                         <div style="font-size:11px; color:#ed4245; direction:ltr; text-align:left; background:rgba(237,66,69,0.1); padding:6px 8px; border-radius:4px;">
                             <strong>Failed Models:</strong><br>
                             ${err.message.replace(/\n/g, "<br>")}
@@ -189,12 +184,14 @@ module.exports = (_ => {
 
             async convertWithAI(text) {
                 const models = [
-                    "google/gemma-2-9b-it:free",
-                    "meta-llama/llama-3.2-3b-instruct:free",
-                    "meta-llama/llama-3.1-8b-instruct:free",
-                    "qwen/qwen2.5-7b-instruct:free",
-                    "qwen/qwen3-8b:free",
-                    "microsoft/phi-3-mini-128k-instruct:free",
+                    "google/gemma-4-31b-it:free",
+                    "google/gemma-4-26b-a4b-it:free",
+                    "baidu/ernie-5.5-flash-preview:free",
+                    "nvidia/nemotron-3-ultra-550b-a55b:free",
+                    "nvidia/nemotron-3.5-lightning:free",
+                    "liquid/lfm-3-1.7b:free",
+                    "particle-ai/particle-1:free",
+                    "recursive/flint-v1.0:free",
                     "openrouter/free"
                 ];
 
