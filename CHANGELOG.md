@@ -1,8 +1,11 @@
 # Changelog
 
+## [5.7.0]
+- Displays which AI model succeeded
+- Shows detailed list of failed models when all attempts fail
+
 ## [5.3.0]
-- Tries multiple free OpenRouter models in sequence
-- Automatic fallback if a model fails or returns empty response
+- Multi-model AI fallback
 
 ## [5.0.0]
 - Switched to stable hover button using BDFDB
