@@ -1,22 +1,21 @@
 # Changelog
 
 ## [5.14.0] - 2026-11-29
-- Updated free models list (old models were removed by OpenRouter and returned 404)
-- Added currently available free models: Gemma 4, Nemotron 3, ERNIE, etc.
-- Force-append method for reliable reply message display
-- ClearVision theme compatible text colors
+- Updated free models list (old models returned 404)
+- Force-append method for reliable reply display
+- ClearVision theme compatible colors
 
 ## [5.13.0]
 - Force append method for replies
 
 ## [5.12.0]
-- API key inserted + theme-friendly styles
+- Theme-friendly styles + API key support
 
 ## [5.11.0]
-- ClearVision compatible colors
+- ClearVision compatible text colors
 
 ## [5.10.0]
-- Safer reply handling
+- Safer reply handling attempt
 
 ## [5.9.0]
 - Improved reply DOM insertion
@@ -28,7 +27,7 @@
 - Show successful model + failed models list
 
 ## [5.3.0]
-- Multi-model fallback
+- Multi-model AI fallback
 
 ## [5.0.0]
 - Switched to hover button via BDFDB

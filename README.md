@@ -5,8 +5,8 @@ BetterDiscord plugin that converts **Arabizi (Franco-Arabic)** to proper Arabic 
 ## Features
 
 - Hover button on messages
-- Multi-model AI fallback (tries multiple free models)
-- Rule-based fallback if AI fails
+- Multi-model AI fallback
+- Rule-based fallback
 - Reliable reply message support
 - Copy button
 - Detailed error reporting
@@ -18,7 +18,7 @@ BetterDiscord plugin that converts **Arabizi (Franco-Arabic)** to proper Arabic 
 2. Download `FrancoToArabic.plugin.js`
 3. Place it in your BetterDiscord plugins folder
 4. Enable the plugin
-5. Add your OpenRouter API key in the plugin settings (or use the pre-inserted one)
+5. Add your OpenRouter API key in the plugin settings
 
 ## Version History
 
