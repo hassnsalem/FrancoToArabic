@@ -1,15 +1,15 @@
 # FrancoToArabic
 
-BetterDiscord plugin that converts **Arabizi (Franco-Arabic)** to proper Arabic using free AI models from OpenRouter.
+BetterDiscord plugin that converts **Arabizi (Franco-Arabic)** to proper **Arabic** and **English** using free AI models from OpenRouter.
 
 ## Features
 
 - Hover button on messages
+- Shows both Arabic and English translation
 - Multi-model AI fallback
 - Rule-based fallback
 - Reliable reply message support
-- Copy button
-- Detailed error reporting
+- Copy button (copies both languages)
 - ClearVision theme compatible
 
 ## Installation
