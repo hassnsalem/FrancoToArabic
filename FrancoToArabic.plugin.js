@@ -1,8 +1,8 @@
 /**
  * @name FrancoToArabic
  * @author You
- * @description Franco → Arabic converter using OpenRouter AI
- * @version 5.14.0
+ * @description Franco → Arabic + English converter using OpenRouter AI
+ * @version 5.16.0
  */
 
 module.exports = (_ => {
@@ -85,7 +85,7 @@ module.exports = (_ => {
 
                 children.unshift(BDFDB.ReactUtils.createElement(BDFDB.LibraryComponents.TooltipContainer, {
                     key: "franco-arabic",
-                    text: "Franco → Arabic",
+                    text: "Franco → Arabic + English",
                     tooltipConfig: {className: BDFDB.disCN.messagetoolbartooltip},
                     children: BDFDB.ReactUtils.createElement("div", {
                         className: BDFDB.disCNS.messagetoolbarhoverbutton + BDFDB.disCN.messagetoolbarbutton,
@@ -117,7 +117,6 @@ module.exports = (_ => {
                     background: var(--background-secondary) !important;
                     border-radius: 8px !important;
                     border-left: 4px solid #5865F2 !important;
-                    direction: rtl !important;
                     font-size: 15.5px !important;
                     color: var(--normal-text, #dcddde) !important;
                     line-height: 1.5 !important;
@@ -126,27 +125,28 @@ module.exports = (_ => {
                     width: fit-content !important;
                     max-width: 100% !important;
                 `;
-                resultDiv.innerHTML = `<span style="color:#5865F2;font-size:12px;">جاري التحويل بالذكاء الاصطناعي...</span>`;
+                resultDiv.innerHTML = `<span style="color:#5865F2;font-size:12px;">جاري التحويل...</span>`;
 
                 if (messageEl) {
                     messageEl.appendChild(resultDiv);
                 }
 
                 try {
-                    const { text: arabic, model } = await this.convert(message.content);
+                    const { arabic, english, model } = await this.convert(message.content);
 
                     resultDiv.innerHTML = `
                         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
                             <span style="color:#5865F2;font-size:12px;font-weight:600;">
-                                عربي ← <span style="color:var(--muted-text, #b9bbbe);font-weight:400;">(${model})</span>
+                                عربي + English ← <span style="color:var(--muted-text, #b9bbbe);font-weight:400;">(${model})</span>
                             </span>
                             <button class="copy-btn" style="background:none;border:none;color:#5865F2;cursor:pointer;font-size:12px;">نسخ</button>
                         </div>
-                        <div style="white-space:pre-wrap; color: var(--normal-text, #dcddde) !important;">${arabic}</div>
+                        <div style="direction:rtl; white-space:pre-wrap; margin-bottom:8px;">${arabic}</div>
+                        <div style="direction:ltr; white-space:pre-wrap; color:var(--muted-text, #b9bbbe); font-size:14px;">${english}</div>
                     `;
 
                     resultDiv.querySelector(".copy-btn").onclick = () => {
-                        navigator.clipboard.writeText(arabic);
+                        navigator.clipboard.writeText(`${arabic}\n\n${english}`);
                         BDFDB.NotificationUtils.toast("تم النسخ!", {type: "success"});
                     };
                 } catch (err) {
@@ -158,10 +158,9 @@ module.exports = (_ => {
                             <span style="color:#faa61a;font-size:12px;font-weight:600;">قواعد (AI فشل) ←</span>
                             <button class="copy-btn" style="background:none;border:none;color:#5865F2;cursor:pointer;font-size:12px;">نسخ</button>
                         </div>
-                        <div style="white-space:pre-wrap; color: var(--normal-text, #dcddde) !important; margin-bottom: 8px;">${fallback}</div>
-                        <div style="font-size:11px; color:#ed4245; direction:ltr; text-align:left; background:rgba(237,66,69,0.1); padding:6px 8px; border-radius:4px;">
-                            <strong>Failed Models:</strong><br>
-                            ${err.message.replace(/\n/g, "<br>")}
+                        <div style="direction:rtl; white-space:pre-wrap;">${fallback}</div>
+                        <div style="font-size:11px; color:#ed4245; margin-top:6px;">
+                            Failed Models:<br>${err.message.replace(/\n/g, "<br>")}
                         </div>
                     `;
 
@@ -177,7 +176,8 @@ module.exports = (_ => {
                     return await this.convertWithAI(text);
                 }
                 return {
-                    text: this.convertFranco(text),
+                    arabic: this.convertFranco(text),
+                    english: "(Rules fallback - no English)",
                     model: "Rules"
                 };
             }
@@ -187,11 +187,6 @@ module.exports = (_ => {
                     "google/gemma-4-31b-it:free",
                     "google/gemma-4-26b-a4b-it:free",
                     "baidu/ernie-5.5-flash-preview:free",
-                    "nvidia/nemotron-3-ultra-550b-a55b:free",
-                    "nvidia/nemotron-3.5-lightning:free",
-                    "liquid/lfm-3-1.7b:free",
-                    "particle-ai/particle-1:free",
-                    "recursive/flint-v1.0:free",
                     "openrouter/free"
                 ];
 
@@ -214,12 +209,13 @@ module.exports = (_ => {
                                 messages: [
                                     {
                                         role: "system",
-                                        content: `You are an expert converter from Arabizi (Franco-Arabic) to proper Arabic script.
-Convert the user's text from Franco/Arabizi into correct Arabic.
-- Keep the original meaning and dialect
-- Do not translate to English
-- Do not add any explanation
-- Return ONLY the Arabic text`
+                                        content: `Convert Arabizi (Franco) to Arabic and English.
+
+Return exactly in this format:
+ARABIC: [arabic text]
+ENGLISH: [english text]
+
+No extra text.`
                                     },
                                     {
                                         role: "user",
@@ -230,25 +226,30 @@ Convert the user's text from Franco/Arabizi into correct Arabic.
                         });
 
                         if (!res.ok) {
-                            const errText = await res.text();
                             throw new Error(`${res.status}`);
                         }
 
                         const data = await res.json();
-                        const result = data?.choices?.[0]?.message?.content?.trim();
+                        const result = data?.choices?.[0]?.message?.content?.trim() || "";
 
-                        if (result && result.length > 2) {
+                        const arabicMatch = result.match(/ARABIC:\s*(.*)/i);
+                        const englishMatch = result.match(/ENGLISH:\s*(.*)/i);
+
+                        const arabic = arabicMatch ? arabicMatch[1].trim() : "";
+                        const english = englishMatch ? englishMatch[1].trim() : "";
+
+                        if (arabic && english) {
                             return {
-                                text: result,
+                                arabic,
+                                english,
                                 model: model.split("/").pop().replace(":free", "")
                             };
                         }
 
-                        throw new Error("Empty response");
+                        throw new Error("Invalid format");
                     } catch (err) {
                         const shortName = model.split("/").pop().replace(":free", "");
                         failed.push(`${shortName} → ${err.message}`);
-                        console.warn(`Model failed: ${model}`, err.message);
                     }
                 }
 
